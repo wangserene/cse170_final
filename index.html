@@ -1,0 +1,137 @@
+<!-- Claude.Ai and Copilot were used in the creation of this project
+ Prompts included ones for refining stylistic areas (ie layout of knowledge map to goal tracker,
+ creating a hex code gradient for the goal tracker, and linking nodes to goal tracker functionalities) -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Webpage</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <!-- used external SVG file from assets/svg/logo.svg (shown on prototype page)-->
+        <img src="/assets/svg/logo.svg" alt="Studio Brand" class="site-logo" />
+      </div>
+      <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="main-content">
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">Knowledge Map</h2>
+            <p class="section-subtitle">explore key skills and goals</p>
+          </div>
+
+          <div class="knowledge-map-container">
+            <div class="knowledge-map" id="knowledgeMap">
+              <div class="map-canvas" id="mapCanvas"></div>
+            </div>
+
+            <div class="map-controls">
+              <button class="map-btn" onclick="resetView()" title="Reset View">
+                ↻
+              </button>
+              <button class="map-btn" onclick="zoomOut()" title="Zoom Out">
+                −
+              </button>
+              <button class="map-btn" onclick="zoomIn()" title="Zoom In">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item">
+              <div
+                class="legend-box"
+                style="background: #d4d9f7; border-color: #4a4a8a"
+              ></div>
+              <span>in progress</span>
+            </div>
+            <div class="legend-item">
+              <div
+                class="legend-box"
+                style="background: #b8e6b8; border-color: #4a8a4a"
+              ></div>
+              <span>completed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section goals-section">
+          <div class="section-header">
+            <h2 class="section-title">Goals</h2>
+          </div>
+
+          <div class="goals-container">
+            <div class="goals-fixed">
+              <div class="progress-circle">
+                <svg
+                  class="progress-ring"
+                  viewBox="0 0 220 220"
+                  preserveAspectRatio="xMidYMid meet"
+                >
+                  <circle
+                    class="progress-ring-circle"
+                    stroke="#e0e0e0"
+                    stroke-width="16"
+                    fill="transparent"
+                    r="95"
+                    cx="110"
+                    cy="110"
+                  />
+                  <circle
+                    id="progressCircle"
+                    class="progress-ring-circle"
+                    stroke="#ff6b5a"
+                    stroke-width="16"
+                    fill="transparent"
+                    r="95"
+                    cx="110"
+                    cy="110"
+                    stroke-dasharray="596.9"
+                    stroke-dashoffset="596.9"
+                    stroke-linecap="round"
+                  />
+                  <!-- inner filled circle to match the attached graphic -->
+                  <circle
+                    id="progressInner"
+                    class="progress-inner-fill"
+                    r="72"
+                    cx="110"
+                    cy="110"
+                    fill="#ff6b5a"
+                  />
+                </svg>
+                <div class="progress-text">
+                  <div class="progress-percent" id="progressPercent">0%</div>
+                  <div class="progress-label">complete</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="goals-scroll">
+              <ul class="goals-list" id="goalsList"></ul>
+
+              <div class="add-goal-container">
+                <button class="add-btn" onclick="addGoal()">
+                  <span style="font-size: 28px">+</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="/script.js"></script>
+  </body>
+</html>

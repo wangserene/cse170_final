@@ -1,0 +1,462 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+  
+  min-height: 100vh;
+}
+
+/* Central CSS variable to control the visible height of the map section */
+:root {
+  --map-section-height: calc(
+    500px + 160px
+  ); /* map (500) + header/legend room (~160) */
+}
+
+.top-bar {
+  background: #5a5f7d;
+  color: white;
+  padding: 15px 30px;
+  font-size: 14px;
+}
+
+header {
+  background: linear-gradient(135deg, #1a3d3d 0%, #2d5555 100%);
+  color: white;
+  padding: 25px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  width: 80px;
+  height: 60px;
+}
+
+.logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ensure external logo image sizes like the old inline SVG */
+.logo img,
+.site-logo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.hamburger {
+  width: 40px;
+  height: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.hamburger span {
+  width: 100%;
+  height: 4px;
+  background: white;
+  border-radius: 2px;
+}
+
+.container {
+  background: #f5f5f5;
+  min-height: calc(100vh - 140px);
+  padding: 40px;
+}
+
+.main-content {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 40px;
+}
+
+.section {
+  background: white;
+  border: 2px solid #d0d0d0;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Make the left (map) section shorter and sticky while keeping the
+  goals section independent and scrollable. Target the first
+  .section inside .main-content (the Knowledge Map) so the general
+  .section rules still apply to other sections. */
+.main-content > .section:first-child {
+  /* keep the element in flow but allow it to stick to the viewport */
+  position: sticky;
+  top: 20px;
+  align-self: start;
+
+  /* Goals column can be matched to section height. Keep overflow visible 
+    so inner content doesn't get an internal scrollbar. */
+  max-height: var(--map-section-height);
+  height: var(--map-section-height);
+  overflow: visible;
+}
+
+.section-header {
+  padding: 30px 35px 20px 35px;
+}
+
+.section-title {
+  font-size: 40px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.section-subtitle {
+  color: #666;
+  font-size: 18px;
+}
+
+.knowledge-map-container {
+  background: #e8e8e8;
+  margin: 0 20px 20px 20px;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.knowledge-map {
+  height: 500px;
+  /* Visible/interactive viewport background */
+  background-color: #f1f1f1;
+  /* subtle border around the viewport only */
+  border: 2px solid #9aafac;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: grab;
+  position: relative;
+}
+
+.knowledge-map.dragging {
+  cursor: grabbing;
+}
+
+.map-canvas {
+  position: absolute;
+  min-width: 1600px;
+  min-height: 1000px;
+  transform-origin: 0 0;
+}
+
+.node {
+  position: absolute;
+  padding: 18px 30px;
+  background: #d4d9f7;
+  border: 2px solid #4a4a8a;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  user-select: none;
+  z-index: 10;
+  font-size: 16px;
+}
+
+.node:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.node.completed {
+  background: #b8e6b8;
+  border-color: #4a8a4a;
+}
+
+.node.in-progress {
+  /* Keep nodes positioned absolutely so inline left/top coordinates are honored
+    and the element doesn't expand into the normal flow when its status is toggled. */
+  position: absolute;
+}
+
+
+.node.prerequisite {
+  background: white;
+  border-style: solid;
+  font-size: 14px;
+}
+
+.connection {
+  position: absolute;
+  background: #666;
+  height: 2px;
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.map-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+}
+
+.map-btn {
+  width: 50px;
+  height: 50px;
+  background: white;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.map-btn:hover {
+  background: #f0f0f0;
+  border-color: #999;
+}
+
+.legend {
+  display: flex;
+  gap: 30px;
+  padding: 20px 35px;
+  font-size: 15px;
+  
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legend-box {
+  width: 40px;
+  height: 28px;
+  border: 2px solid;
+  border-radius: 6px;
+}
+
+.goals-section .section-header {
+  padding-bottom: 30px;
+}
+
+/* Make the goals-section sticky while allowing the goals list to scroll */
+.goals-section {
+  position: sticky;
+  top: 20px; /* space from the top (adjust if header height changes) */
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Make the goals column taller than the map section so it can show more items
+   (increase only the goals column height; keep the left map section unchanged). */
+.goals-section {
+  /* add 50px to the shared map-section height so the goals column is longer 
+  (aligned to the left knowledge map column) */
+  height: calc(var(--map-section-height) + 50px);
+}
+
+.goals-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.goals-fixed {
+  /* holds the completion graphic; stays visible at top of the sticky section */
+  padding-bottom: 6px;
+}
+
+.goals-scroll {
+  /* scrollable area for the list and add button */
+  overflow: auto;
+  /* Calculate scroll area based on the shared section height minus the
+     fixed graphic height. */
+  /* increase the scrollable area to match the taller goals section */
+  max-height: calc(var(--map-section-height) + 300px - 360px);
+}
+
+.progress-circle {
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 40px auto;
+  position: relative;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring-circle {
+  transition: stroke-dashoffset 0.5s ease, stroke 0.5s ease;
+}
+
+/* style for the inner filled circle and percent text*/
+.progress-inner-fill {
+  transition: fill 0.5s ease, r 0.3s ease;
+}
+
+.progress-text .progress-percent {
+  color: #000; 
+}
+
+/* Ensure the percent number and the 'complete' label remain black always */
+.progress-text,
+.progress-text .progress-percent,
+.progress-text .progress-label {
+  color: #000 !important;
+}
+
+/* Ensure all textual content within the Goals column remains black
+   regardless of dynamic color changes applied to the progress graphic. */
+.goals-section,
+.goals-section * {
+  color: #000 !important;
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.progress-percent {
+  font-size: 56px;
+  font-weight: bold;
+  color: #ff6b5a;
+}
+
+.progress-label {
+  font-size: 16px;
+  color: #666;
+  margin-top: 5px;
+}
+
+.goals-list {
+  list-style: none;
+  /* increase bottom padding so the last items aren't clipped by the scroll area */
+  padding: 20px 40px 220px 35px;
+}
+
+.goal-item {
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  background: #f8f8f8;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+/* make sure long goal text wraps instead of overflowing/clipping */
+.goal-text {
+  font-size: 16px;
+  flex: 1;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.goal-item:hover {
+  background: #f0f0f0;
+}
+
+.goal-tag {
+  position: absolute;
+  top: -8px;
+  left: 15px;
+  background: #d4d9f7;
+  color: #4a4a8a;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.goal-tag.completed-tag {
+  background: #b8e6b8;
+  color: #387538;
+}
+
+.goal-checkbox {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  accent-color: #4a8a4a;
+}
+
+.goal-text {
+  font-size: 16px;
+  flex: 1;
+}
+
+.goal-item.completed .goal-text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.add-goal-container {
+  padding: 0 35px 35px 35px;
+}
+
+.add-btn {
+  width: 100%;
+  background: #c8d4c8;
+  color: #2d5a2d;
+  border: none;
+  padding: 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.add-btn:hover {
+  background: #b8c4b8;
+}
+
+.control-panel {
+  padding: 20px 35px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.control-btn {
+  background: #5a5f7d;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 10px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+  background: #4a4f6d;
+}
